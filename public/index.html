@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крестики-нолики онлайн</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .connected { 
+            background: #d4edda; 
+            color: #155724; 
+        }
+        
+        .disconnected { 
+            background: #f8d7da; 
+            color: #721c24; 
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .join-section {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .room-input {
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            width: 200px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .room-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .room-id {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            cursor: pointer;
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .room-id:hover {
+            background: #e0e0e0;
+        }
+
+        .player-info {
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 10px;
+        }
+
+        .player-x { color: #e74c3c; font-weight: bold; font-size: 28px; }
+        .player-o { color: #3498db; font-weight: bold; font-size: 28px; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px auto;
+            max-width: 400px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cell:hover:not(.disabled) {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .cell.x { color: #e74c3c; }
+        .cell.o { color: #3498db; }
+        .cell.disabled { cursor: not-allowed; opacity: 0.7; }
+
+        .game-status {
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .stats-section {
+            margin-top: 30px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
+        .stats-section button {
+            width: 100%;
+        }
+
+        .hidden { 
+            display: none !important; 
+        }
+
+        .waiting {
+            color: #856404;
+            background: #fff3cd;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        .debug-panel {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❌ Крестики-нолики ⭕</h1>
+        
+        <div id="connectionStatus" class="status disconnected">
+            🔌 Подключение к серверу...
+        </div>
+        
+        <div id="lobby">
+            <h2 style="margin: 20px 0;">🎮 Добро пожаловать!</h2>
+            
+            <div style="margin: 30px 0;">
+                <button class="btn btn-primary" onclick="createRoom()">
+                    ✨ Создать комнату
+                </button>
+            </div>
+            
+            <div style="position: relative; margin: 20px 0;">
+                <hr style="border: none; border-top: 2px dashed #ddd;">
+                <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: white; padding: 0 10px; color: #999;">ИЛИ</span>
+            </div>
+            
+            <div class="join-section">
+                <input type="text" id="roomIdInput" class="room-input" 
+                       placeholder="ID комнаты" maxlength="6"
+                       onkeyup="if(event.key === 'Enter') joinRoom()">
+                <button class="btn btn-secondary" onclick="joinRoom()">
+                    🔑 Присоединиться
+                </button>
+            </div>
+        </div>
+        
+        <div id="game" class="hidden">
+            <div class="room-id" id="roomIdDisplay" onclick="copyRoomId()">---</div>
+            
+            <div id="playerInfo" class="player-info"></div>
+            
+            <div id="board" class="board"></div>
+            
+            <div id="gameStatus" class="game-status"></div>
+            
+            <button id="backBtn" class="btn btn-secondary hidden" onclick="backToLobby()">
+                🏠 В лобби
+            </button>
+            
+            <div id="debug" class="debug-panel hidden">
+                <strong>Отладка:</strong><br>
+                <div id="debugText"></div>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 10px; font-size: 12px;" onclick="toggleDebug()">
+                🐞 Отладка
+            </button>
+        </div>
+        
+        <div class="stats-section">
+            <button class="btn btn-secondary" onclick="toggleStats()">
+                📊 История игр
+            </button>
+            <div id="stats" class="hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        let playerId = null;
+        let role = null;
+        let gameActive = false;
+        let myTurn = false;
+
+        function debugLog(msg) {
+            console.log(msg);
+            const debug = document.getElementById('debugText');
+            if (debug) {
+                debug.innerHTML = msg + '<br>' + debug.innerHTML;
+            }
+        }
+
+        function toggleDebug() {
+            const panel = document.getElementById('debug');
+            panel.classList.toggle('hidden');
+        }
+
+        function connect() {
+            try {
+                ws = new WebSocket('ws://' + window.location.host);
+                
+                ws.onopen = function() {
+                    console.log('✅ WebSocket подключен');
+                    document.getElementById('connectionStatus').className = 'status connected';
+                    document.getElementById('connectionStatus').textContent = '✅ Подключено';
+                };
+                
+                ws.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    console.log('📩 Получено:', data);
+                    debugLog('📩 ' + JSON.stringify(data));
+                    
+                    switch(data.type) {
+                        case 'connected':
+                            playerId = data.playerId;
+                            break;
+                            
+                        case 'room_created':
+                            role = 'X';
+                            gameActive = false;
+                            myTurn = false;
+                            
+                            document.getElementById('roomIdDisplay').textContent = data.roomId;
+                            document.getElementById('lobby').classList.add('hidden');
+                            document.getElementById('game').classList.remove('hidden');
+                            
+                            document.getElementById('playerInfo').innerHTML = 
+                                'Вы за: <span class="player-x">❌ Крестики</span><br>' +
+                                '<span class="waiting">⏳ Ждем игрока...</span>';
+                            
+                            updateBoard(data.board);
+                            document.getElementById('gameStatus').textContent = '⏳ Ожидание';
+                            break;
+                            
+                        case 'player_joined':
+                            gameActive = true;
+                            myTurn = true;
+                            
+                            document.getElementById('playerInfo').innerHTML = 
+                                'Вы за: <span class="player-x">❌ Крестики</span><br>' +
+                                '<span style="color: #28a745;">✓ Противник в игре!</span>';
+                            
+                            updateBoard(data.board);
+                            updateGameStatus(true);
+                            break;
+                            
+                        case 'game_started':
+                            role = 'O';
+                            gameActive = true;
+                            myTurn = false;
+                            
+                            document.getElementById('lobby').classList.add('hidden');
+                            document.getElementById('game').classList.remove('hidden');
+                            
+                            document.getElementById('playerInfo').innerHTML = 
+                                'Вы за: <span class="player-o">⭕ Нолики</span><br>' +
+                                '<span style="color: #28a745;">✓ Игра началась!</span>';
+                            
+                            updateBoard(data.board);
+                            updateGameStatus(false);
+                            break;
+                            
+                        case 'move_made':
+                            // СНАЧАЛА обновляем myTurn
+                            myTurn = (data.turn === role);
+                            
+                            debugLog(`🎯 move_made: role=${role}, turn=${data.turn}, myTurn=${myTurn}`);
+                            
+                            // ПОТОМ обновляем доску
+                            updateBoard(data.board);
+                            
+                            // И СТАТУС
+                            updateGameStatus(myTurn);
+                            break;
+                            
+                        case 'game_over':
+                            gameActive = false;
+                            updateBoard(data.board);
+                            
+                            let msg = data.isDraw ? '🤝 Ничья!' : 
+                                     (data.winner === role ? '🎉 Победа!' : '😢 Поражение');
+                            
+                            document.getElementById('gameStatus').textContent = msg;
+                            document.getElementById('backBtn').classList.remove('hidden');
+                            break;
+                            
+                        case 'opponent_disconnected':
+                            gameActive = false;
+                            document.getElementById('gameStatus').textContent = '👋 Противник ушел';
+                            document.getElementById('backBtn').classList.remove('hidden');
+                            break;
+                            
+                        case 'error':
+                            alert('❌ ' + data.message);
+                            break;
+                    }
+                };
+                
+                ws.onclose = function() {
+                    document.getElementById('connectionStatus').className = 'status disconnected';
+                    document.getElementById('connectionStatus').textContent = '❌ Отключено';
+                    setTimeout(connect, 3000);
+                };
+                
+            } catch (e) {
+                console.error('Ошибка:', e);
+            }
+        }
+
+        function createRoom() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'create_room' }));
+            }
+        }
+
+        function joinRoom() {
+            const roomId = document.getElementById('roomIdInput').value.trim().toUpperCase();
+            if (roomId && ws) {
+                ws.send(JSON.stringify({ type: 'join_room', roomId: roomId }));
+            }
+        }
+
+        function makeMove(index) {
+            debugLog(`🎯 Попытка хода: gameActive=${gameActive}, myTurn=${myTurn}, role=${role}, index=${index}`);
+            
+            if (!gameActive) {
+                alert('Игра не началась');
+                return;
+            }
+            
+            if (!myTurn) {
+                alert('Сейчас не ваш ход!');
+                return;
+            }
+            
+            if (ws) {
+                ws.send(JSON.stringify({ type: 'make_move', cellIndex: index }));
+            }
+        }
+
+        function updateBoard(board) {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            
+            // Важно: используем ТЕКУЩИЕ значения gameActive и myTurn
+            debugLog(`🎨 Обновление доски: gameActive=${gameActive}, myTurn=${myTurn}, role=${role}`);
+            
+            for (let i = 0; i < board.length; i++) {
+                const cell = document.createElement('div');
+                const value = board[i];
+                
+                cell.className = 'cell';
+                if (value === 'X') cell.classList.add('x');
+                if (value === 'O') cell.classList.add('o');
+                
+                cell.textContent = value === 'X' ? '❌' : (value === 'O' ? '⭕' : '');
+                
+                // Клетка активна ТОЛЬКО если: игра активна, мой ход, клетка пуста
+                const isActive = gameActive && myTurn && value === null;
+                
+                if (isActive) {
+                    cell.onclick = (function(idx) {
+                        return function() { makeMove(idx); };
+                    })(i);
+                    debugLog(`🔵 Клетка ${i} АКТИВНА (myTurn=${myTurn})`);
+                } else {
+                    cell.classList.add('disabled');
+                    if (value === null && gameActive) {
+                        debugLog(`⚫ Клетка ${i} неактивна: myTurn=${myTurn}`);
+                    }
+                }
+                
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function updateGameStatus(isMyTurn) {
+            const status = document.getElementById('gameStatus');
+            if (isMyTurn) {
+                status.innerHTML = '✨ Ваш ход!';
+                status.style.background = '#d4edda';
+                debugLog('✨ Статус: Ваш ход!');
+            } else {
+                status.innerHTML = '⏳ Ход противника';
+                status.style.background = '#f8d7da';
+                debugLog('⏳ Статус: Ход противника');
+            }
+        }
+
+        function copyRoomId() {
+            const id = document.getElementById('roomIdDisplay').textContent;
+            navigator.clipboard.writeText(id);
+            alert('ID скопирован!');
+        }
+
+        function backToLobby() {
+            document.getElementById('lobby').classList.remove('hidden');
+            document.getElementById('game').classList.add('hidden');
+            document.getElementById('backBtn').classList.add('hidden');
+            gameActive = false;
+        }
+
+        function toggleStats() {
+            const stats = document.getElementById('stats');
+            if (stats.classList.contains('hidden')) {
+                fetch('/api/stats')
+                    .then(r => r.json())
+                    .then(games => {
+                        let html = '<table class="stats-table"><tr><th>ID</th><th>Результат</th><th>Ходов</th></tr>';
+                        games.forEach(g => {
+                            let res = g.is_draw ? 'Ничья' : (g.winner_id ? 'Победа' : '—');
+                            html += `<tr><td>#${g.id}</td><td>${res}</td><td>${g.moves_count}</td></tr>`;
+                        });
+                        stats.innerHTML = html + '</table>';
+                        stats.classList.remove('hidden');
+                    });
+            } else {
+                stats.classList.add('hidden');
+            }
+        }
+
+        connect();
+    </script>
+</body>
+</html>

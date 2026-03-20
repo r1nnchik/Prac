@@ -1,0 +1,117 @@
+{
+  "players": [
+    {
+      "id": 1,
+      "session_id": "1b28fca0-3b62-45de-9b56-a1f36007a150",
+      "created_at": "2026-03-19T23:30:32.571Z"
+    },
+    {
+      "id": 2,
+      "session_id": "8135363a-a358-438e-a93c-de2bde9c1eca",
+      "created_at": "2026-03-19T23:30:34.689Z"
+    },
+    {
+      "id": 3,
+      "session_id": "454eb1df-840e-4556-afc0-fc315fb0cb08",
+      "created_at": "2026-03-19T23:32:46.013Z"
+    },
+    {
+      "id": 4,
+      "session_id": "7a6e5ac5-b231-46e1-8e85-9e34c2b05a37",
+      "created_at": "2026-03-19T23:32:51.017Z"
+    },
+    {
+      "id": 5,
+      "session_id": "c9ab5045-70c7-478c-9da2-cbef39e3cc0d",
+      "created_at": "2026-03-19T23:32:55.852Z"
+    },
+    {
+      "id": 6,
+      "session_id": "721ed8a1-fd43-42b1-a3ba-fcd79a347db0",
+      "created_at": "2026-03-19T23:36:05.216Z"
+    },
+    {
+      "id": 7,
+      "session_id": "f180b454-ef2d-48da-804d-d6130daad04a",
+      "created_at": "2026-03-19T23:36:07.029Z"
+    },
+    {
+      "id": 8,
+      "session_id": "9cbe2b9a-8fe4-4943-9002-b5be661825b2",
+      "created_at": "2026-03-19T23:39:51.493Z"
+    },
+    {
+      "id": 9,
+      "session_id": "6353ea30-7ce4-4d8b-82c7-46179115bb89",
+      "created_at": "2026-03-19T23:39:53.363Z"
+    },
+    {
+      "id": 10,
+      "session_id": "fd9758c0-d599-448c-bf12-2694f7416b1c",
+      "created_at": "2026-03-19T23:43:09.951Z"
+    },
+    {
+      "id": 11,
+      "session_id": "05ef14cd-9b87-4c6e-8a66-f22b82d0b453",
+      "created_at": "2026-03-19T23:43:11.586Z"
+    },
+    {
+      "id": 12,
+      "session_id": "e7b99aa1-11cd-4222-b522-c9bc3230f0a5",
+      "created_at": "2026-03-19T23:58:26.518Z"
+    },
+    {
+      "id": 13,
+      "session_id": "d729c4f6-4a46-481e-b074-6daa394498a5",
+      "created_at": "2026-03-19T23:58:28.256Z"
+    }
+  ],
+  "games": [
+    {
+      "id": 1,
+      "player_x_id": 1,
+      "player_o_id": 2,
+      "winner_id": null,
+      "is_draw": false,
+      "started_at": "2026-03-19T23:30:40.006Z",
+      "ended_at": null
+    },
+    {
+      "id": 2,
+      "player_x_id": 3,
+      "player_o_id": null,
+      "winner_id": null,
+      "is_draw": false,
+      "started_at": "2026-03-19T23:32:47.727Z",
+      "ended_at": null
+    },
+    {
+      "id": 3,
+      "player_x_id": 4,
+      "player_o_id": null,
+      "winner_id": null,
+      "is_draw": false,
+      "started_at": "2026-03-19T23:32:53.229Z",
+      "ended_at": null
+    },
+    {
+      "id": 4,
+      "player_x_id": 6,
+      "player_o_id": 7,
+      "winner_id": null,
+      "is_draw": false,
+      "started_at": "2026-03-19T23:36:08.399Z",
+      "ended_at": null
+    },
+    {
+      "id": 5,
+      "player_x_id": 8,
+      "player_o_id": 9,
+      "winner_id": null,
+      "is_draw": false,
+      "started_at": "2026-03-19T23:39:54.618Z",
+      "ended_at": null
+    }
+  ],
+  "moves": []
+}
